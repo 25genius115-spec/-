@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>에코아일</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Jua',sans-serif;
+}
+
+body{
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+    background:#9ee8ff;
+}
+
+.main{
+
+    width:100%;
+    height:100%;
+
+    position:relative;
+
+    background:url("eco-bg.png");
+    background-repeat:no-repeat;
+    background-position:center top;
+    background-size:75% auto;
+}
+
+/* 입력창 */
+
+.eco-input{
+
+    width:390px;
+    height:68px;
+
+    border:none;
+    outline:none;
+
+    border-radius:35px;
+
+    padding-left:25px;
+
+    font-size:24px;
+
+    background:rgba(255,255,255,.92);
+
+    box-shadow:
+    0 4px 12px rgba(0,0,0,.15);
+
+    position:absolute;
+
+    left:50%;
+    transform:translateX(-50%);
+}
+
+#idInput{
+    top:340px;
+}
+
+#pwInput{
+    top:425px;
+}
+#errorMsg{
+
+    position:absolute;
+
+    top:505px;
+
+    left:50%;
+
+    transform:translateX(-50%);
+
+    width:390px;
+
+    color:#ff3b30;
+
+    font-size:16px;
+
+    text-align:left;
+
+    display:none;
+
+}
+/* 버튼 */
+
+.btn{
+
+    width:390px;
+    height:75px;
+
+    border:none;
+
+    border-radius:38px;
+
+    cursor:pointer;
+
+    position:absolute;
+
+    left:50%;
+    transform:translateX(-50%);
+
+    font-size:30px;
+    font-weight:bold;
+
+    transition:.2s;
+}
+
+.btn:hover{
+    transform:translateX(-50%) scale(1.02);
+}
+
+/* 시작하기 */
+
+.start-btn{
+
+    top:520px;
+
+    color:white;
+
+    background:
+    linear-gradient(
+    #61c94e,
+    #3ca63d
+    );
+}
+
+/* 로그인 */
+
+.login-btn{
+
+    top:615px;
+
+    background:white;
+
+    color:#333;
+}
+
+/* 게스트 */
+
+.guest-btn{
+
+    top:710px;
+
+    background:#edf5d9;
+
+    color:#335628;
+}
+
+/* 하단 메뉴 */
+
+.footer{
+
+    position:absolute;
+
+    bottom:20px;
+
+    width:100%;
+
+    text-align:center;
+
+    font-size:22px;
+}
+
+.footer a{
+
+    color:white;
+
+    text-decoration:none;
+
+    margin:0 15px;
+
+    text-shadow:
+    0 2px 4px rgba(0,0,0,.25);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+    <input
+    id="idInput"
+    class="eco-input"
+    type="text"
+    placeholder="아이디를 입력하세요">
+
+    <input
+    id="pwInput"
+    class="eco-input"
+    type="password"
+    placeholder="비밀번호를 입력하세요">
+
+    <p id="errorMsg"></p>
+
+    <button class="btn start-btn" onclick="signUp()">
+        시작하기
+    </button>
+
+    <button class="btn login-btn" onclick="login()">
+        로그인
+    </button>
+    <button class="btn guest-btn" onclick="goGuest()">
+        게스트로 시작
+    </button>
+    <div class="footer">
+
+        <a href="#">이용약관</a>
+
+        |
+
+        <a href="#">
+            개인정보처리방침
+        </a>
+
+        |
+
+        <a href="#">
+            문의하기
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+function signUp(){
+
+    const id=document.getElementById("idInput").value.trim();
+    const pw=document.getElementById("pwInput").value.trim();
+    const error=document.getElementById("errorMsg");
+
+    error.style.display="none";
+    error.textContent="";
+
+    if(id==""){
+        error.style.display="block";
+        error.textContent="아이디를 입력해주세요.";
+        return;
+    }
+    if(id.length > 14){
+
+    error.style.display="block";
+    error.textContent="아이디는 14자 이하로 입력해주세요.";
+
+    return;
+
+    }
+    if(pw==""){
+        error.style.display="block";
+        error.textContent="비밀번호를 입력해주세요.";
+        return;
+    }
+
+    let users=JSON.parse(localStorage.getItem("users")) || {};
+
+    if(users[id]){
+        error.style.display="block";
+        error.textContent="이미 존재하는 아이디입니다.";
+        return;
+    }
+
+    users[id]={
+        password:pw,
+        coin:0
+    };
+
+    localStorage.setItem("users",JSON.stringify(users));
+    localStorage.setItem("username",id);
+
+    location.href="home.html";
+
+}
+
+function login(){
+
+    const id=document.getElementById("idInput").value.trim();
+    const pw=document.getElementById("pwInput").value.trim();
+    const error=document.getElementById("errorMsg");
+
+    error.style.display="none";
+    error.textContent="";
+
+    let users=JSON.parse(localStorage.getItem("users")) || {};
+
+    if(!users[id]){
+        error.style.display="block";
+        error.textContent="존재하지 않는 아이디입니다.";
+        return;
+    }
+
+    if(users[id].password!=pw){
+        error.style.display="block";
+        error.textContent="비밀번호가 다릅니다.";
+        return;
+    }
+
+    localStorage.setItem("username",id);
+
+    location.href="home.html";
+
+}function goGuest(){
+
+    localStorage.setItem("username","게스트");
+
+    if(localStorage.getItem("coin")==null){
+        localStorage.setItem("coin","0");
+    }
+
+    location.href="home.html";
+
+}
+
+</script>
+</body>
+</html>
